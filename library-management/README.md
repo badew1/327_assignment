@@ -79,3 +79,13 @@ overdue reminder success path. A stub returns `True` to check the response and
 unchanged application records. A mock checks the exact recipient, subject,
 message, and call count, as well as the response and unchanged records. Both
 replace `app.routes.loans.send_notification`, so the simulator is not called.
+
+## End-to-end tests (Playwright)
+
+Install the browser once: `python -m playwright install chromium`
+
+Start the app in one terminal: `python run.py`
+
+Run the E2E tests in another: `python -m pytest tests/e2e -v --headed`
+
+To test a different server (for example the Docker container), set `BASE_URL`, e.g. `BASE_URL=http://localhost:5000 python -m pytest tests/e2e`. If no server is reachable the E2E tests are skipped.
