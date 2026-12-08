@@ -4,6 +4,14 @@ A small Flask REST API for tracking books, members, and loans. Data is stored
 **in memory** (plain Python objects, no database) and is reset every time the
 app restarts — this project is meant to run before you've covered databases.
 
+## Prerequisites
+
+- Python 3.12 or newer
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux), checked with `docker --version`
+- Install dependencies: `pip install -r requirements.txt`
+- For the E2E tests: `pip install -r requirements-e2e.txt` and `python -m playwright install chromium`
+- Free ports: 5000 (or set `E2E_BASE_URL` to use another
+
 ## Setup
 
 ```bash
@@ -161,13 +169,17 @@ The container has no persistent storage. All books, members, loans, reservations
 and simulated notifications disappear when it stops. No database, volumes, or
 Docker Compose are needed.
 
-To publish, replace `YOUR_USERNAME` with your Docker Hub username and create a
-public repository named `cisc327-a4`:
+The image is published at https://hub.docker.com/r/calvindang128/cisc327-a4 (public). To republish after changes:
 
 ```bash
 docker login
-docker tag cisc327-a4 YOUR_USERNAME/cisc327-a4:latest
-docker push YOUR_USERNAME/cisc327-a4:latest
+docker tag cisc327-a4 calvindang128/cisc327-a4:latest
+docker push calvindang128/cisc327-a4:latest
+```
+To run the published image without building anything:
+
+```bash
+docker run --rm --name cisc327-a4 -p 5000:5000 calvindang128/cisc327-a4:latest
 ```
 
 Include the public repository link and the image tag in the report. Both members
