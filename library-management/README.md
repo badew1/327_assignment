@@ -4,6 +4,14 @@ A small Flask REST API for tracking books, members, and loans. Data is stored
 **in memory** (plain Python objects, no database) and is reset every time the
 app restarts — this project is meant to run before you've covered databases.
 
+## Prerequisites
+
+- Python 3.12 or newer
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux), checked with `docker --version`
+- Install dependencies: `pip install -r requirements.txt`
+- For the E2E tests: `pip install -r requirements-e2e.txt` and `python -m playwright install chromium`
+- Free ports: 5000 (or set `E2E_BASE_URL` to use another
+
 ## Setup
 
 ```bash
