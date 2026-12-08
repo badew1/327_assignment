@@ -79,3 +79,101 @@ overdue reminder success path. A stub returns `True` to check the response and
 unchanged application records. A mock checks the exact recipient, subject,
 message, and call count, as well as the response and unchanged records. Both
 replace `app.routes.loans.send_notification`, so the simulator is not called.
+
+## End-to-end tests
+
+Run these commands from `library-management` with the virtual environment active:
+
+```bash
+python -m pip install -r requirements-e2e.txt
+python -m playwright install chromium
+```
+
+Start the application in one terminal:
+
+```bash
+python -m flask --app run:app run --host=127.0.0.1 --port=5000
+```
+
+Run the browser tests from a second terminal:
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+The tests use a live HTTP server and Chromium. They use unique record names and
+create their own data through the UI. The book test deletes its book after use.
+Invalid-input scenarios check the browser's existing form validation and that no
+record appears after reloading the page.
+
+| Member | Scenario | Expected result |
+|---|---|---|
+| Nicholas | Create a two-copy book, reload, then delete it | Book appears with two available copies, survives reload, and stays absent after deletion |
+| Nicholas | Submit member registration with an invalid email | Browser shows validation feedback and no member is saved |
+| Calvin | Create a book and member, check out the book, then return it | Loan and due date appear; availability falls on checkout and is restored on return |
+| Calvin | Submit a book with zero total copies | Browser rejects the minimum-value violation and no book is saved |
+
+Nicholas's scenarios are in `tests/e2e/test_a4_nicholas.py`. Calvin implements his
+assigned scenarios in `tests/e2e/test_a4_calvin.py` on his own branch.
+The default `python -m pytest` run excludes the `e2e` directory so the existing
+unit-test CI job does not require a live server. Passing `tests/e2e` explicitly
+runs the browser tests.
+
+If port 5000 is occupied, use port 5001 for the server and set the test URL:
+
+```bash
+E2E_BASE_URL=http://127.0.0.1:5001 python -m pytest tests/e2e -v --headed
+```
+
+On PowerShell, set `$env:E2E_BASE_URL = "http://127.0.0.1:5001"` before the pytest
+command. Use `--video=on --output=test-results/local` to save browser videos;
+the submission also needs a short screen recording showing browser automation
+and the terminal results together.
+
+## Docker
+
+Install and start Docker Desktop, or Docker Engine on Linux. Check it with
+`docker --version` and `docker info`. Build from `library-management`:
+
+```bash
+docker build -t cisc327-a4 .
+docker run --rm --name cisc327-a4 -p 5000:5000 cisc327-a4
+```
+
+Flask listens on `0.0.0.0:5000` inside the container. Open
+`http://127.0.0.1:5000/` on the host. Stop local Flask before using the same host
+port for Docker. If port 5000 is occupied by another application, publish port
+5001 instead with `-p 127.0.0.1:5001:5000` and use the test URL shown above.
+
+Run the same E2E command from a second terminal on the host. Playwright and
+Chromium run on the host; the application runs inside Docker. Capture build
+output, the running container (`docker ps`), an HTTP response
+(`curl -i http://127.0.0.1:5000/`), and terminal test results. Compare all four
+scenarios locally and against Docker after both members' tests are merged.
+
+Stop the named container from another terminal:
+
+```bash
+docker stop cisc327-a4
+```
+
+The container has no persistent storage. All books, members, loans, reservations,
+and simulated notifications disappear when it stops. No database, volumes, or
+Docker Compose are needed.
+
+To publish, replace `YOUR_USERNAME` with your Docker Hub username and create a
+public repository named `cisc327-a4`:
+
+```bash
+docker login
+docker tag cisc327-a4 YOUR_USERNAME/cisc327-a4:latest
+docker push YOUR_USERNAME/cisc327-a4:latest
+```
+
+Include the public repository link and the image tag in the report. Both members
+must contribute to Docker and independently build and run the image. If the TA's
+machine uses a different architecture, publish both platforms with:
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 -t YOUR_USERNAME/cisc327-a4:latest --push .
+```

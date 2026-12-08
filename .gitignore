@@ -17,3 +17,6 @@ Thumbs.db
 
 htmlcov/
 .coverage
+
+test-results/
+playwright-report/
