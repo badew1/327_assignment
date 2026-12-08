@@ -161,13 +161,17 @@ The container has no persistent storage. All books, members, loans, reservations
 and simulated notifications disappear when it stops. No database, volumes, or
 Docker Compose are needed.
 
-To publish, replace `YOUR_USERNAME` with your Docker Hub username and create a
-public repository named `cisc327-a4`:
+The image is published at https://hub.docker.com/r/calvindang128/cisc327-a4 (public). To republish after changes:
 
 ```bash
 docker login
-docker tag cisc327-a4 YOUR_USERNAME/cisc327-a4:latest
-docker push YOUR_USERNAME/cisc327-a4:latest
+docker tag cisc327-a4 calvindang128/cisc327-a4:latest
+docker push calvindang128/cisc327-a4:latest
+```
+To run the published image without building anything:
+
+```bash
+docker run --rm --name cisc327-a4 -p 5000:5000 calvindang128/cisc327-a4:latest
 ```
 
 Include the public repository link and the image tag in the report. Both members
