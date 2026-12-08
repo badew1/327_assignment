@@ -113,8 +113,8 @@ record appears after reloading the page.
 | Calvin | Create a book and member, check out the book, then return it | Loan and due date appear; availability falls on checkout and is restored on return |
 | Calvin | Submit a book with zero total copies | Browser rejects the minimum-value violation and no book is saved |
 
-Nicholas's scenarios are in `tests/e2e/test_a4_nicholas.py`. Calvin implements his
-assigned scenarios in `tests/e2e/test_a4_calvin.py` on his own branch.
+Nicholas's scenarios are in `tests/e2e/test_a4_nicholas.py`. Calvin's scenarios
+are in `tests/e2e/test_a4_calvin.py`.
 The default `python -m pytest` run excludes the `e2e` directory so the existing
 unit-test CI job does not require a live server. Passing `tests/e2e` explicitly
 runs the browser tests.
@@ -177,3 +177,22 @@ machine uses a different architecture, publish both platforms with:
 ```bash
 docker buildx build --platform linux/amd64,linux/arm64 -t YOUR_USERNAME/cisc327-a4:latest --push .
 ```
+
+### Published images and verification
+
+- Nicholas: [nichho/cisc327-a4](https://hub.docker.com/r/nichho/cisc327-a4), tag `latest` (Linux ARM64 and AMD64).
+- Calvin: [calvindang128/cisc327-a4](https://hub.docker.com/r/calvindang128/cisc327-a4), tag `latest`.
+
+To download and run Nicholas's published image on host port 5001:
+
+```bash
+docker pull nichho/cisc327-a4:latest
+docker run --rm --name cisc327-a4 -p 127.0.0.1:5001:5000 nichho/cisc327-a4:latest
+```
+
+Nicholas built and ran the final application from main commit `82036ea` on
+macOS ARM64 on December 7, 2026. All four unchanged E2E tests passed against
+local Flask and the Docker container. The container's home page returned HTTP
+200, and the container was stopped after verification. Local Flask used host
+port 5012 and Docker used host port 5013; both runs set `E2E_BASE_URL` to the
+corresponding URL. Docker still listens on port 5000 inside the container.
